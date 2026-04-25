@@ -587,6 +587,7 @@ require('lazy').setup({
       --  By default, Neovim doesn't support everything that is in the LSP specification.
       --  When you add nvim-cmp, luasnip, etc. Neovim now has *more* capabilities.
       --  So, we create new capabilities with nvim cmp, and then broadcast that to the servers.
+      vim.lsp.set_log_level 'debug'
       local capabilities = vim.lsp.protocol.make_client_capabilities()
       capabilities = vim.tbl_deep_extend('force', capabilities, require('cmp_nvim_lsp').default_capabilities())
 
@@ -611,6 +612,15 @@ require('lazy').setup({
         --
         -- But for many setups, the LSP (`tsserver`) will work just fine
         ts_ls = {},
+
+        omnisharp = {
+          cmd = { 'omnisharp' },
+          on_attach = on_attach,
+          capabilities = capabilities,
+          enable_import_completion = true,
+          organize_imports_on_format = true,
+          enable_roslyn_analyzers = true,
+        },
         --
         --
         pylsp = {
@@ -632,7 +642,6 @@ require('lazy').setup({
         },
 
         lua_ls = {
-          -- cmd = {...},
           -- filetypes = { ...},
           -- capabilities = {},
           settings = {
@@ -660,16 +669,22 @@ require('lazy').setup({
       local ensure_installed = vim.tbl_keys(servers or {})
       vim.list_extend(ensure_installed, {
         'stylua', -- Used to format Lua code
+        'ts_ls',
+        'gopls',
+        'lua_ls',
+        'pylsp',
       })
       require('mason-tool-installer').setup { ensure_installed = ensure_installed }
 
+      local lspconfig = require 'lspconfig'
       for server_name, server in pairs(servers) do
         -- This handles overriding only values explicitly passed
         -- by the server configuration above. Useful when disabling
         -- certain features of an LSP (for example, turning off formatting for tsserver)
         server.capabilities = vim.tbl_deep_extend('force', {}, capabilities, server.capabilities or {})
-        vim.lsp.config(server_name, server)
-        vim.lsp.enable(server_name, server)
+        --vim.lsp.config(server_name, server)
+        --vim.lsp.enable(server_name)
+        lspconfig[server_name].setup(server)
       end
     end,
   },
