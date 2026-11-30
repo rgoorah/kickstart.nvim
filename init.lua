@@ -394,6 +394,28 @@ require('lazy').setup({
         --   },
         -- },
         -- pickers = {}
+        defaults = {
+          preview = {
+            filetype_hook = function(filepath, bufnr, opts)
+              local excluded = {
+                pdf = true,
+                zip = true,
+                gz = true,
+                png = true,
+                jpg = true,
+                jpeg = true,
+              }
+              local ext = filepath:match '%.([^%.]+)$'
+
+              if excluded[ext] then
+                return false
+              end
+
+              return true
+            end,
+          },
+        },
+
         extensions = {
           ['ui-select'] = {
             require('telescope.themes').get_dropdown(),
